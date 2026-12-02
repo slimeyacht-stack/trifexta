@@ -65,12 +65,13 @@
       @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero>*{animation:none}.exit a:hover .arrow{transform:none}}
       /* ---------- THE DOOR — bunny crossing game ---------- */
       body.locked{overflow:hidden}
-      .door{position:fixed;inset:0;z-index:200;overflow-y:auto;background-color:#0b0b0e;background-image:radial-gradient(120% 90% at 50% 0%,#14161a 0%,#0b0b0e 60%);display:flex;flex-direction:column;align-items:center;padding:30px 16px 44px;text-align:center;transition:opacity .6s ease,visibility 0s linear 0s}
+      body.locked nav,body.locked .dock,body.locked .scroll-progress,body.locked .cal-dot{display:none}
+      .door{position:fixed;inset:0;z-index:200;overflow-y:auto;background:#000;display:flex;flex-direction:column;align-items:center;padding:30px 16px 44px;text-align:center;transition:opacity .6s ease,visibility 0s linear 0s}
       .door.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
       .door .eyebrow{color:var(--pink)}
       .door h2{font-size:clamp(30px,6vw,46px);margin:12px 0 10px}
       .door-sub{color:var(--muted);font-size:16px;max-width:480px;margin:0 auto}
-      .stage{position:relative;width:100%;max-width:600px;margin:26px auto 0}
+      .stage{position:relative;width:100%;max-width:600px;margin:26px auto 0;background:#000}
       canvas#game{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#101315;touch-action:none}
       .hud{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:600px;margin:12px auto 0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
       .hud .msg{color:var(--violet-soft);text-transform:none;letter-spacing:.02em;font-size:13px;text-align:right}
