@@ -779,6 +779,9 @@
           else loopRunning = false;
         }
         draw(0);
+
+        /* opened with ?play=1 (e.g. from the homepage Play button): skip the page, straight into the game */
+        if (new URLSearchParams(location.search).get("play") === "1") openGame();
       })();
     </script>
   </body>
