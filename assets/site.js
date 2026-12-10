@@ -104,13 +104,18 @@ const BEATS = [
     mp3Guid:"3b444eb9-3823-4edb-808d-9c695abedb31", wavGuid:"", stemsGuid:"", exclusiveSold:false,
     licenses:{ mp3:{price:26.99}, wav:{price:49.99}, unlimited:{price:99.99}, exclusive:{price:499} }}
 ];
+/* Trifexta merch sells through Shopify now (Trifexta collection in the SLIMETIME store).
+   shopUrl is the buy link — merchCard sends shoppers straight to Shopify checkout. */
 const MERCH = [
   {id:"merch-hoodie", name:"Trifexta Logo Hoodie", meta:"heavyweight · black", price:55, cls:"c1", src:"assets/audio/static.mp3",
-    img:"assets/merch/hoodie-photo.webp", video:"assets/merch/hoodie-cinematic.mp4"},
+    img:"assets/merch/hoodie-photo.webp", video:"assets/merch/hoodie-cinematic.mp4",
+    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-logo-hoodie"},
   {id:"merch-tee",    name:"Trifexta Crest Heavy Tee", meta:"boxy fit · black", price:30, cls:"c2", src:"assets/audio/static.mp3",
-    img:"assets/merch/tee-photo.webp", video:"assets/merch/tee-cinematic.mp4"},
-  {id:"merch-cap",    name:"Bunny Ear Beanie",     meta:"rib knit · black",   price:25, cls:"c3", src:"assets/audio/static.mp3",
-    img:"assets/merch/beanie-front.webp", video:"assets/merch/beanie-spin.mp4"}
+    img:"assets/merch/tee-photo.webp", video:"assets/merch/tee-cinematic.mp4",
+    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-crest-heavy-tee"},
+  {id:"merch-cap",    name:"Bunny Ear Beanie",     meta:"rib knit · black",   price:35, cls:"c3", src:"assets/audio/static.mp3",
+    img:"assets/merch/beanie-front.webp", video:"assets/merch/beanie-spin.mp4",
+    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-bunny-ear-beanie"}
 ];
 
 /* ======================= HELPERS ======================= */
@@ -157,13 +162,7 @@ function merchCard(m){
     <div class="meta">${m.meta}</div>
     <div class="price">${money(m.price)}</div>
     <div class="buy-row">
-      ${DEMO
-        ? `<button class="btn btn-pink btn-sm" data-buydemo>Add to cart</button>`
-        : `<button class="btn btn-pink btn-sm snipcart-add-item"
-            data-item-id="${m.id}" data-item-name="${m.name}"
-            data-item-price="${m.price}" data-item-url="${CONFIG.storeUrl}merch.html"
-            data-item-description="${m.meta}"
-            ${m.img?`data-item-image="${CONFIG.storeUrl}${m.img}"`:``}>Add to cart</button>`}
+      <a class="btn btn-pink btn-sm" href="${m.shopUrl}" target="_blank" rel="noopener">Buy on Shopify</a>
     </div>`;
   return el;
 }
