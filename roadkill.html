@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0c'/%3E%3Ctext x='50%25' y='54%25' font-family='Arial' font-size='15' font-weight='800' fill='%23c4b5fd' text-anchor='middle' dominant-baseline='middle'%3ET%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="assets/site.css?v=25" />
+<link rel="stylesheet" href="assets/site.css?v=26" />
 
     <style>
       /* ROADKILL-only rules — base type, nav, buttons, footer all come from assets/site.css */
@@ -167,6 +167,7 @@
         <a href="https://slim3tim3.com" target="_blank" rel="noopener">SLIMETIME</a>
         <a href="team.html">Team</a>
       </div>
+      <button class="btn btn-ghost btn-sm" id="tfCartBtn" type="button">Cart &middot; <span id="tfCartCount">0</span></button>
       <button class="nav-game-btn" id="nav-game-btn" type="button" aria-label="Play the bunny road-crossing game">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <path d="M6.6 7.5h10.8a4.9 4.9 0 0 1 4.8 5.9l-.6 3.1a2.9 2.9 0 0 1-5.1 1.3L15 15.5H9l-1.5 2.3a2.9 2.9 0 0 1-5.1-1.3l-.6-3.1a4.9 4.9 0 0 1 4.8-5.9Z"/>
@@ -221,7 +222,7 @@
                 <span class="price">$35</span>
                 <span class="price-note">pre-order · made to order</span>
               </div>
-              <a class="btn btn-primary" href="https://mimj27-xs.myshopify.com/products/trifexta-bunny-ear-beanie" target="_blank" rel="noopener">Pre-order — $35</a>
+              <button class="btn btn-primary" id="rkBuyBtn" type="button">Pre-order — $35</button>
               <p class="buy-caption">Checkout on Shopify.</p>
             </div>
           </div>
@@ -310,7 +311,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="assets/site.js?v=40"></script>
+<script src="assets/site.js?v=41"></script>
 <script>document.getElementById("yr")&&(document.getElementById("yr").textContent=new Date().getFullYear());</script>
 <script>
       (function () {

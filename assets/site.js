@@ -104,19 +104,67 @@ const BEATS = [
     mp3Guid:"3b444eb9-3823-4edb-808d-9c695abedb31", wavGuid:"", stemsGuid:"", exclusiveSold:false,
     licenses:{ mp3:{price:26.99}, wav:{price:49.99}, unlimited:{price:99.99}, exclusive:{price:499} }}
 ];
-/* Trifexta merch sells through Shopify now (Trifexta collection in the SLIMETIME store).
-   shopUrl is the buy link — merchCard sends shoppers straight to Shopify checkout. */
-const MERCH = [
-  {id:"merch-hoodie", name:"Trifexta Logo Hoodie", meta:"heavyweight · black", price:55, cls:"c1", src:"assets/audio/static.mp3",
-    img:"assets/merch/hoodie-photo.webp", video:"assets/merch/hoodie-cinematic.mp4",
-    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-logo-hoodie"},
-  {id:"merch-tee",    name:"Trifexta Crest Heavy Tee", meta:"boxy fit · black", price:30, cls:"c2", src:"assets/audio/static.mp3",
-    img:"assets/merch/tee-photo.webp", video:"assets/merch/tee-cinematic.mp4",
-    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-crest-heavy-tee"},
-  {id:"merch-cap",    name:"Bunny Ear Beanie",     meta:"rib knit · black",   price:35, cls:"c3", src:"assets/audio/static.mp3",
-    img:"assets/merch/beanie-front.webp", video:"assets/merch/beanie-spin.mp4",
-    shopUrl:"https://mimj27-xs.myshopify.com/products/trifexta-bunny-ear-beanie"}
-];
+/* ======================= SHOPIFY (headless) =======================
+   Trifexta merch sells through the same Shopify store as SLIMETIME,
+   via the Storefront API — the same headless setup as slim3tim3.com.
+   Products live in the "Trifexta" collection (Printify). The cart lives
+   on this site; checkout is Shopify's secure checkout.
+   The storefront token is PUBLIC by design (it ships in the front-end,
+   same as on slim3tim3.com). Never put a private/admin token here. */
+const SHOPIFY = {
+  storeDomain: "mimj27-xs.myshopify.com",
+  storefrontToken: "0e378ac1f85d3dfab05a40bbee29c85e",
+  apiVersion: "2025-01",
+  collectionHandle: "trifexta"
+};
+const SHOPIFY_LIVE = !!(SHOPIFY.storeDomain && SHOPIFY.storefrontToken);
+async function shopGql(query, variables) {
+  const r = await fetch(`https://${SHOPIFY.storeDomain}/api/${SHOPIFY.apiVersion}/graphql.json`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": SHOPIFY.storefrontToken},
+    body: JSON.stringify({query, variables: variables || {}})
+  });
+  const j = await r.json();
+  if (j.errors && j.errors.length) throw new Error(j.errors[0].message);
+  return j.data;
+}
+function shopMoney(m) {
+  if (!m) return "";
+  try { return new Intl.NumberFormat(undefined, {style: "currency", currency: m.currencyCode}).format(+m.amount); }
+  catch (e) { return "$" + (+m.amount).toFixed(2); }
+}
+/* Live Trifexta products, cached after first load. */
+let TF_PRODUCTS = null, TF_PRODUCTS_PROMISE = null;
+async function loadTfProducts() {
+  if (TF_PRODUCTS) return TF_PRODUCTS;
+  if (TF_PRODUCTS_PROMISE) return TF_PRODUCTS_PROMISE;
+  TF_PRODUCTS_PROMISE = (async () => {
+    const d = await shopGql(`query($handle:String!){ collection(handle:$handle){ products(first:24){ nodes{ id title handle availableForSale featuredImage{url altText} options{name values} priceRange{minVariantPrice{amount currencyCode}} variants(first:100){ nodes{ id availableForSale price{amount currencyCode} selectedOptions{name value} } } } } } }`, {handle: SHOPIFY.collectionHandle});
+    const nodes = (d.collection && d.collection.products && d.collection.products.nodes) || [];
+    TF_PRODUCTS = nodes.map((p, i) => {
+      const opt = n => ((p.options || []).find(o => o.name.toLowerCase() === n) || {}).values || [];
+      return {
+        _i: i, id: p.id, title: p.title, handle: p.handle,
+        img: (p.featuredImage && p.featuredImage.url) || "",
+        price: shopMoney(p.priceRange && p.priceRange.minVariantPrice),
+        sizes: opt("size"), colors: opt("color"),
+        variants: (p.variants && p.variants.nodes) || [],
+        soldOut: !p.availableForSale
+      };
+    });
+    return TF_PRODUCTS;
+  })().catch(e => { TF_PRODUCTS_PROMISE = null; throw e; });
+  return TF_PRODUCTS_PROMISE;
+}
+function tfVariantFor(p, size) {
+  const vs = p.variants.filter(v => v.availableForSale);
+  if (!size) return vs[0] || p.variants[0] || null;
+  return vs.find(v => (v.selectedOptions || []).some(o => o.name.toLowerCase() === "size" && o.value === size))
+      || vs[0] || p.variants[0] || null;
+}
+function tfSizeLabel(v) {
+  return ((v.selectedOptions || []).map(o => o.value).join(" / ")) || "One size";
+}
 
 /* ======================= HELPERS ======================= */
 const $ = s=>document.querySelector(s);
@@ -149,21 +197,29 @@ function beatCard(b){
     </div>`;
   return el;
 }
-function merchCard(m){
+function merchCard(p){
   const el=document.createElement("div");
   el.className="card";
+  const cls="c"+((p._i%3)+1);
+  const sizeOpts=(p.sizes && p.sizes.length>1)?p.sizes:[];
   el.innerHTML=`
-    <div class="cover ${m.cls}${m.img?" merch-photo":""}">
-      ${m.img?`<img class="cover-img" src="${m.img}" alt="${m.name}" loading="lazy">`:``}
-      ${m.img2?`<img class="cover-img cover-alt" src="${m.img2}" alt="" aria-hidden="true" loading="lazy">`:``}
-      ${m.video?`<video class="cover-img cover-alt" src="${m.video}" muted loop playsinline preload="none" aria-hidden="true"></video>`:``}
+    <div class="cover ${cls}${p.img?" merch-photo":""}">
+      ${p.img?`<img class="cover-img" src="${p.img}" alt="${p.title}" loading="lazy">`:``}
     </div>
-    <h3>${m.name}</h3>
-    <div class="meta">${m.meta}</div>
-    <div class="price">${money(m.price)}</div>
+    <h3>${p.title}</h3>
+    <div class="meta">Trifexta &middot; Shopify</div>
+    <div class="price">${p.price}</div>
     <div class="buy-row">
-      <a class="btn btn-pink btn-sm" href="${m.shopUrl}" target="_blank" rel="noopener">Buy on Shopify</a>
+      ${sizeOpts.length?`<select class="tf-size" aria-label="Size">${sizeOpts.map(x=>`<option>${x}</option>`).join("")}</select>`:``}
+      <button class="btn btn-pink btn-sm" data-tf-add="${p.id}" ${p.soldOut?"disabled":""}>${p.soldOut?"Sold out":"Add to cart"}</button>
     </div>`;
+  const addBtn=el.querySelector("[data-tf-add]");
+  if(addBtn) addBtn.addEventListener("click",()=>{
+    const sel=el.querySelector(".tf-size");
+    const v=tfVariantFor(p,sel?sel.value:null);
+    if(!v){toast("That one's not available right now.");return;}
+    CART.add(v.id).then(()=>{openTfCart();}).catch(()=>{toast("Couldn't add to cart — try again.");});
+  });
   return el;
 }
 
@@ -507,13 +563,151 @@ function addSelectedLicense(){
   closeLicenseModal();
 }
 
+
+/* ======================= TRIFEXTA CART (headless Shopify) ======================= */
+const TF_CART_KEY="tf_cart";
+let tfCart={lines:[],qty:0,subtotal:"",checkoutUrl:""};
+const TF_CART_FRAG=`id checkoutUrl totalQuantity cost{subtotalAmount{amount currencyCode} totalAmount{amount currencyCode}} lines(first:50){nodes{id quantity cost{totalAmount{amount currencyCode}} merchandise{... on ProductVariant{title image{url} product{title} price{amount currencyCode}}}}}`;
+const tfGetCartId=()=>{try{return localStorage.getItem(TF_CART_KEY);}catch(e){return null;}};
+const tfSetCartId=v=>{try{v?localStorage.setItem(TF_CART_KEY,v):localStorage.removeItem(TF_CART_KEY);}catch(e){}};
+function tfUseCart(c){
+  if(!c){tfCart={lines:[],qty:0,subtotal:"",checkoutUrl:""};renderTfCart();return;}
+  tfSetCartId(c.id);
+  tfCart={
+    qty:c.totalQuantity,
+    subtotal:shopMoney(c.cost.subtotalAmount),
+    checkoutUrl:c.checkoutUrl,
+    lines:c.lines.nodes.map(l=>({id:l.id,qty:l.quantity,name:l.merchandise.product.title,variant:l.merchandise.title,img:(l.merchandise.image&&l.merchandise.image.url)||"",price:shopMoney(l.merchandise.price),lineTotal:shopMoney(l.cost.totalAmount)}))
+  };
+  renderTfCart();
+}
+const CART={
+  async init(){
+    if(!SHOPIFY_LIVE)return;
+    const id=tfGetCartId();
+    if(!id)return;
+    try{const d=await shopGql(`query($id:ID!){cart(id:$id){${TF_CART_FRAG}}}`,{id});if(!d.cart)tfSetCartId(null);else tfUseCart(d.cart);}
+    catch(e){/* stale cart id — a fresh one is made on the next add */}
+  },
+  async add(variantId){
+    const id=tfGetCartId();
+    const lines=[{merchandiseId:variantId,quantity:1}];
+    const d=id
+      ?await shopGql(`mutation($id:ID!,$lines:[CartLineInput!]!){cartLinesAdd(cartId:$id,lines:$lines){cart{${TF_CART_FRAG}} userErrors{message}}}`,{id,lines})
+      :await shopGql(`mutation($lines:[CartLineInput!]!){cartCreate(input:{lines:$lines}){cart{${TF_CART_FRAG}} userErrors{message}}}`,{lines});
+    const res=d.cartLinesAdd||d.cartCreate;
+    if(!res||!res.cart)throw new Error((res&&res.userErrors&&res.userErrors[0]&&res.userErrors[0].message)||"Cart error");
+    if(res.userErrors&&res.userErrors.length)throw new Error(res.userErrors[0].message);
+    tfUseCart(res.cart);
+    toast("Added to cart.");
+  },
+  async setQty(lineId,qty){
+    const id=tfGetCartId();if(!id)return;
+    const d=await shopGql(`mutation($id:ID!,$lines:[CartLineUpdateInput!]!){cartLinesUpdate(cartId:$id,lines:$lines){cart{${TF_CART_FRAG}} userErrors{message}}}`,{id,lines:[{id:lineId,quantity:qty}]});
+    if(d.cartLinesUpdate&&d.cartLinesUpdate.cart)tfUseCart(d.cartLinesUpdate.cart);
+  },
+  async remove(lineId){
+    const id=tfGetCartId();if(!id)return;
+    const d=await shopGql(`mutation($id:ID!,$lineIds:[ID!]!){cartLinesRemove(cartId:$id,lineIds:$lineIds){cart{${TF_CART_FRAG}} userErrors{message}}}`,{id,lineIds:[lineId]});
+    if(d.cartLinesRemove&&d.cartLinesRemove.cart)tfUseCart(d.cartLinesRemove.cart);
+  }
+};
+function tfCartEls(){
+  let ov=document.getElementById("tfCartOverlay");
+  let dr=document.getElementById("tfCart");
+  if(ov&&dr)return{ov,dr};
+  ov=document.createElement("div");
+  ov.className="tf-cart-overlay";ov.id="tfCartOverlay";ov.hidden=true;
+  dr=document.createElement("aside");
+  dr.className="tf-cart";dr.id="tfCart";dr.setAttribute("aria-label","Shopping cart");dr.hidden=true;
+  dr.innerHTML=`
+    <div class="tf-cart-head"><h3>Your cart</h3><button class="tf-cart-close" id="tfCartClose" type="button" aria-label="Close cart">✕</button></div>
+    <div class="tf-cart-lines" id="tfCartLines"></div>
+    <div class="tf-cart-foot">
+      <div class="tf-cart-sub"><span>Subtotal</span><b id="tfCartSubtotal">$0.00</b></div>
+      <a class="btn btn-primary" id="tfCheckoutBtn" href="#" rel="noopener">Checkout on Shopify</a>
+      <p class="tf-cart-note">Secure checkout by Shopify. Shipping + taxes at checkout.</p>
+    </div>`;
+  document.body.appendChild(ov);document.body.appendChild(dr);
+  ov.addEventListener("click",closeTfCart);
+  dr.querySelector("#tfCartClose").addEventListener("click",closeTfCart);
+  dr.querySelector("#tfCheckoutBtn").addEventListener("click",e=>{if(!tfCart.checkoutUrl){e.preventDefault();toast("Your cart is empty.");}});
+  return{ov,dr};
+}
+function openTfCart(){const{ov,dr}=tfCartEls();ov.hidden=false;dr.hidden=false;document.body.classList.add("tf-cart-open");renderTfCart();}
+function closeTfCart(){const{ov,dr}=tfCartEls();ov.hidden=true;dr.hidden=true;document.body.classList.remove("tf-cart-open");}
+function renderTfCart(){
+  const countEl=document.getElementById("tfCartCount");
+  if(countEl)countEl.textContent=tfCart.qty||0;
+  const{dr}=tfCartEls();
+  const linesEl=dr.querySelector("#tfCartLines");
+  const subEl=dr.querySelector("#tfCartSubtotal");
+  const coBtn=dr.querySelector("#tfCheckoutBtn");
+  if(subEl)subEl.textContent=tfCart.subtotal||"$0.00";
+  if(coBtn){coBtn.href=tfCart.checkoutUrl||"#";coBtn.classList.toggle("tf-disabled",!tfCart.checkoutUrl);}
+  if(!linesEl)return;
+  if(!tfCart.lines.length){linesEl.innerHTML=`<p class="tf-cart-empty">Your cart is empty. Go cop something.</p>`;return;}
+  linesEl.innerHTML="";
+  tfCart.lines.forEach(l=>{
+    const row=document.createElement("div");
+    row.className="tf-line";
+    row.innerHTML=`
+      ${l.img?`<img src="${l.img}" alt="">`:``}
+      <div class="tf-line-info"><b>${l.name}</b><span>${l.variant}</span><span>${l.price}</span></div>
+      <div class="tf-line-qty"><button type="button" data-dec aria-label="Decrease quantity">−</button><span>${l.qty}</span><button type="button" data-inc aria-label="Increase quantity">+</button></div>
+      <div class="tf-line-total">${l.lineTotal}</div>
+      <button type="button" class="tf-line-rm" aria-label="Remove from cart">✕</button>`;
+    row.querySelector("[data-dec]").addEventListener("click",()=>{if(l.qty>1)CART.setQty(l.id,l.qty-1);else CART.remove(l.id);});
+    row.querySelector("[data-inc]").addEventListener("click",()=>CART.setQty(l.id,l.qty+1));
+    row.querySelector(".tf-line-rm").addEventListener("click",()=>CART.remove(l.id));
+    linesEl.appendChild(row);
+  });
+}
+async function renderTfGrid(grid){
+  grid.innerHTML=`<p class="tf-grid-note">Loading the drop…</p>`;
+  try{
+    const products=await loadTfProducts();
+    grid.innerHTML="";
+    if(!products.length){grid.innerHTML=`<p class="tf-grid-note">Drop 001 is being stocked — check back soon.</p>`;return;}
+    products.forEach(p=>grid.appendChild(merchCard(p)));
+  }catch(e){
+    grid.innerHTML=`<p class="tf-grid-note">Couldn't load the drop right now — try refreshing.</p>`;
+  }
+}
+function initTfCart(){
+  tfCartEls();
+  const btn=document.getElementById("tfCartBtn");
+  if(btn)btn.addEventListener("click",openTfCart);
+  CART.init().then(renderTfCart).catch(()=>renderTfCart());
+  renderTfCart();
+}
+function wireRkBuy(){
+  const btn=document.getElementById("rkBuyBtn");
+  if(!btn)return;
+  btn.addEventListener("click",async()=>{
+    btn.disabled=true;
+    try{
+      const products=await loadTfProducts();
+      const beanie=products.find(p=>/beanie/i.test(p.title)||/beanie/i.test(p.handle));
+      if(!beanie){toast("Drop 001 is being stocked — check back soon.");return;}
+      const v=tfVariantFor(beanie,null);
+      if(!v){toast("That one's not available right now.");return;}
+      await CART.add(v.id);
+      openTfCart();
+    }catch(e){toast("Couldn't add to cart — try again.");}
+    finally{btn.disabled=false;}
+  });
+}
+
 /* ======================= BOOT (render store + cart) ======================= */
 function boot(){
   // Render product grids if present on this page
   const beatGrid=document.getElementById("beatGrid");
   if(beatGrid) BEATS.forEach(b=>beatGrid.appendChild(beatCard(b)));
   const merchGrid=document.getElementById("merchGrid");
-  if(merchGrid) MERCH.forEach(m=>merchGrid.appendChild(merchCard(m)));
+  if(merchGrid) renderTfGrid(merchGrid);
+  initTfCart();
+  wireRkBuy();
   // Hide DEMO badge when a real key is active
   const demoBadge=document.getElementById("demoBadge");
   if(demoBadge && !DEMO) demoBadge.style.display="none";
