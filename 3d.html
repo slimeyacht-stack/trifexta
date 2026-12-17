@@ -27,10 +27,10 @@
   --panel:#160808;
   --signal:#FF2E2E;
   --violet:#D61F2B;
-  --cyan:#FF6A4D;
+  --cyan:#f04d4d;
   --paper:#F6EEEE;
   --dim:#7A5656;
-  --line: rgba(255,46,46,0.16);
+  --line: rgba(217,35,35,0.16);
   --mono:'JetBrains Mono', monospace;
   --disp:'Archivo', 'Space Grotesk', sans-serif;
   --body:'Space Grotesk', sans-serif;
@@ -65,7 +65,7 @@ img,svg{display:block;}
 .signal-cursor{
   position:fixed; top:0; left:0; z-index:400; pointer-events:none;
   font-family:var(--mono); font-weight:700; font-size:1.05rem; letter-spacing:1px; line-height:1;
-  color:var(--signal); text-shadow:0 0 10px rgba(255,46,46,0.9), 0 0 22px rgba(255,46,46,0.4);
+  color:var(--signal); text-shadow:0 0 10px rgba(217,35,35,0.9), 0 0 22px rgba(217,35,35,0.4);
   transform:translate(-50%,-50%);
   transition:font-size 0.18s, padding 0.18s, opacity 0.3s;
   will-change:transform;
@@ -115,7 +115,7 @@ h1.hero-title em{font-style:normal;
   background:linear-gradient(100deg, var(--signal), var(--violet) 50%, var(--cyan));
   -webkit-background-clip:text; background-clip:text; color:transparent;}
 .hero-sub{
-  margin-top:34px; max-width:540px; font-size:1.05rem; line-height:1.7; color:#C9BBD6;
+  margin-top:34px; max-width:540px; font-size:1.05rem; line-height:1.7; color:#d8d0bf;
   border-left:2px solid var(--signal); padding-left:18px;
 }
 .hero-sub b{color:var(--paper);}
@@ -133,7 +133,7 @@ h1.hero-title em{font-style:normal;
   background:var(--deep); overflow:hidden;
 }
 .statement::before{content:""; position:absolute; inset:0;
-  background:radial-gradient(ellipse at 20% 50%, rgba(255,46,46,0.12), transparent 55%),
+  background:radial-gradient(ellipse at 20% 50%, rgba(217,35,35,0.12), transparent 55%),
              radial-gradient(ellipse at 85% 60%, rgba(255,106,77,0.10), transparent 55%);}
 .statement .big{
   position:relative; font-family:var(--disp); font-weight:900; text-transform:uppercase;
@@ -164,7 +164,7 @@ h2.h2{font-family:var(--disp); font-weight:800; text-transform:uppercase; font-s
 .tile:hover{border-color:var(--signal); transform:translateY(-4px);
   box-shadow:0 14px 40px rgba(155,92,255,0.18);}
 .tile .vis{height:200px; position:relative; overflow:hidden;
-  background:linear-gradient(135deg, #1c0a24, #0a0616);}
+  background:linear-gradient(135deg, #1e0d0d, #100f0e);}
 .tile .vis .bars{position:absolute; inset:0; display:flex; align-items:flex-end; gap:4px; padding:18px;}
 .tile .vis .bars i{flex:1; background:linear-gradient(to top, var(--violet), var(--signal)); opacity:0.55; border-radius:1px;}
 .tile .vis .num{position:absolute; top:14px; left:16px; font-family:var(--disp); font-weight:900; font-size:2.2rem;
@@ -203,7 +203,7 @@ h2.h2{font-family:var(--disp); font-weight:800; text-transform:uppercase; font-s
 /* ---------- about stats ---------- */
 .about-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:start;}
 @media (max-width:860px){ .about-grid{grid-template-columns:1fr;} }
-.about-grid p{font-size:1.05rem; line-height:1.8; color:#C9BBD6; margin-bottom:20px;}
+.about-grid p{font-size:1.05rem; line-height:1.8; color:#d8d0bf; margin-bottom:20px;}
 .about-grid p b{color:var(--paper);}
 .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
 .stat-card{background:var(--panel); border:1px solid var(--line); padding:24px;}
@@ -221,7 +221,7 @@ h2.h2{font-family:var(--disp); font-weight:800; text-transform:uppercase; font-s
 /* ---------- footer ---------- */
 footer{position:relative; z-index:3; padding:100px 4vw 60px; border-top:2px solid; border-image:linear-gradient(90deg, var(--signal), var(--violet), var(--cyan)) 1; text-align:center; overflow:hidden;}
 footer::before{content:""; position:absolute; inset:0;
-  background:radial-gradient(ellipse at 50% 120%, rgba(255,46,46,0.18), transparent 60%);}
+  background:radial-gradient(ellipse at 50% 120%, rgba(217,35,35,0.18), transparent 60%);}
 footer .wordmark{position:relative; font-family:var(--disp); font-weight:900; text-transform:uppercase; font-size:clamp(2rem,9vw,7rem); line-height:0.95; letter-spacing:-2px; word-break:break-word;}
 footer .wordmark em{font-style:normal;
   background:linear-gradient(100deg, var(--signal), var(--violet) 50%, var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent;}
@@ -232,12 +232,12 @@ footer .fmail:hover{filter:brightness(1.2);}
 footer .fnav{position:relative; display:flex; gap:26px; justify-content:center; flex-wrap:wrap; margin-top:40px;}
 footer .fnav a{font-family:var(--mono); font-size:0.72rem; letter-spacing:1px; text-transform:uppercase; color:var(--dim);}
 footer .fnav a:hover{color:var(--signal);}
-footer .fine{position:relative; margin-top:34px; font-family:var(--mono); font-size:0.66rem; color:#3a2a44; letter-spacing:1px; text-transform:uppercase;}
+footer .fine{position:relative; margin-top:34px; font-family:var(--mono); font-size:0.66rem; color:#3a1a1a; letter-spacing:1px; text-transform:uppercase;}
 
 /* ---------- sequencer bar ---------- */
 #seq{
   position:fixed; left:0; right:0; bottom:0; z-index:120; height:84px;
-  background:#08040c; border-top:2px solid; border-image:linear-gradient(90deg, var(--signal), var(--violet), var(--cyan)) 1;
+  background:#0a0a0a; border-top:2px solid; border-image:linear-gradient(90deg, var(--signal), var(--violet), var(--cyan)) 1;
   display:flex; align-items:stretch; padding:0; overflow:hidden;
 }
 .seq-play{width:64px; flex:0 0 64px; background:linear-gradient(135deg, var(--signal), var(--violet)); position:relative; cursor:pointer;
@@ -245,15 +245,16 @@ footer .fine{position:relative; margin-top:34px; font-family:var(--mono); font-s
   display:flex; align-items:center; justify-content:center;}
 .seq-play span{font-family:var(--mono); font-weight:700; color:#0a0410; font-size:0.7rem; letter-spacing:1px;}
 .seq-steps{flex:1; display:flex; gap:3px; padding:10px; align-items:center; overflow:hidden;}
-.seq-steps .st{flex:1; min-width:6px; background:#1c0f24; border:1px solid #2a1633; height:100%; max-height:54px; transition:background .08s, box-shadow .08s;}
+.seq-steps .st{flex:1; min-width:6px; background:#1a0d0d; border:1px solid #2a1212; height:100%; max-height:54px; transition:background .08s, box-shadow .08s;}
 .seq-steps .st.on{background:linear-gradient(to top, var(--violet), var(--signal)); box-shadow:0 0 12px rgba(255,46,126,0.5);}
-.seq-steps .st:hover{background:#4a2360;}
+.seq-steps .st:hover{background:#5c1414;}
 .seq-read{display:flex; align-items:center; gap:18px; padding:0 22px; border-left:1px solid var(--line); font-family:var(--mono); font-size:0.7rem; letter-spacing:1px; color:var(--dim);}
 .seq-read b{color:var(--signal);}
 @media (max-width:680px){ .seq-read{display:none;} }
 
 @media (prefers-reduced-motion: reduce){ .reveal{transition:none; opacity:1; transform:none;} }
 </style>
+<link rel="stylesheet" href="assets/theme-cards.css?v=17" />
 </head>
 <body>
 
@@ -270,7 +271,7 @@ footer .fine{position:relative; margin-top:34px; font-family:var(--mono); font-s
     <div class="mark">
       <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40">
-          <stop offset="0%" stop-color="#FF2E2E"/><stop offset="55%" stop-color="#D61F2B"/><stop offset="100%" stop-color="#FF6A4D"/></linearGradient></defs>
+          <stop offset="0%" stop-color="#FF2E2E"/><stop offset="55%" stop-color="#D61F2B"/><stop offset="100%" stop-color="#f04d4d"/></linearGradient></defs>
         <path d="M3 20 H9 L12 9 L16 31 L20 14 L24 26 L28 9 L32 31 L35 20 H37" stroke="url(#lg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <span class="word">IMAX3D<em>!</em></span>
@@ -326,15 +327,15 @@ footer .fine{position:relative; margin-top:34px; font-family:var(--mono); font-s
   <p class="sec-intro reveal">Immersive, experience-first production — from the first melody to the final master.</p>
   <div class="proc">
     <div class="proc-row reveal"><div class="n">01</div><div class="t">Instrumentals</div><div class="d">Hypnotic melodies over hard-hitting drums — beats built as worlds, not backdrops.</div>
-      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><rect x="3" y="22" width="4" height="12" fill="#FF2E2E"/><rect x="9" y="14" width="4" height="20" fill="#D61F2B"/><rect x="15" y="8" width="4" height="26" fill="#FF6A4D"/><rect x="21" y="18" width="4" height="16" fill="#FF2E2E"/><rect x="27" y="11" width="4" height="23" fill="#D61F2B"/><rect x="33" y="4" width="4" height="30" fill="#FF6A4D"/></svg></div></div>
+      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><rect x="3" y="22" width="4" height="12" fill="#FF2E2E"/><rect x="9" y="14" width="4" height="20" fill="#D61F2B"/><rect x="15" y="8" width="4" height="26" fill="#f04d4d"/><rect x="21" y="18" width="4" height="16" fill="#FF2E2E"/><rect x="27" y="11" width="4" height="23" fill="#D61F2B"/><rect x="33" y="4" width="4" height="30" fill="#f04d4d"/></svg></div></div>
     <div class="proc-row reveal"><div class="n">02</div><div class="t">Cinematic Scoring</div><div class="d">Evolving arrangements and textured sound design for film, games, and beyond.</div>
       <div class="ic"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="15" stroke="#FF2E2E" stroke-width="2"/><path d="M20 5 V35 M5 20 H35" stroke="#D61F2B" stroke-width="2"/></svg></div></div>
     <div class="proc-row reveal"><div class="n">03</div><div class="t">Sound Design</div><div class="d">Experimental textures and unconventional composition — the space between the notes.</div>
-      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><path d="M6 28 C14 8, 26 8, 34 28" stroke="#FF6A4D" stroke-width="2.4" fill="none"/><circle cx="6" cy="28" r="3" fill="#FF2E2E"/><circle cx="34" cy="28" r="3" fill="#D61F2B"/></svg></div></div>
+      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><path d="M6 28 C14 8, 26 8, 34 28" stroke="#f04d4d" stroke-width="2.4" fill="none"/><circle cx="6" cy="28" r="3" fill="#FF2E2E"/><circle cx="34" cy="28" r="3" fill="#D61F2B"/></svg></div></div>
     <div class="proc-row reveal"><div class="n">04</div><div class="t">Mix &amp; Master</div><div class="d">Loud, clean, immersive — tuned for streaming and headphones alike.</div>
-      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="6" width="28" height="28" stroke="#FF2E2E" stroke-width="2"/><path d="M12 20 H28 M20 12 V28" stroke="#FF6A4D" stroke-width="2"/></svg></div></div>
+      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><rect x="6" y="6" width="28" height="28" stroke="#FF2E2E" stroke-width="2"/><path d="M12 20 H28 M20 12 V28" stroke="#f04d4d" stroke-width="2"/></svg></div></div>
     <div class="proc-row reveal"><div class="n">05</div><div class="t">Immersive / Live</div><div class="d">Spatial mixes and live sets engineered to drop listeners inside the track.</div>
-      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="5" fill="#D61F2B"/><circle cx="20" cy="6" r="3" stroke="#FF2E2E" stroke-width="2"/><circle cx="20" cy="34" r="3" stroke="#FF6A4D" stroke-width="2"/><circle cx="6" cy="20" r="3" stroke="#FF2E2E" stroke-width="2"/><circle cx="34" cy="20" r="3" stroke="#FF6A4D" stroke-width="2"/><path d="M20 15 V11 M20 25 V29 M15 20 H11 M25 20 H29" stroke="#D61F2B" stroke-width="2"/></svg></div></div>
+      <div class="ic"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="5" fill="#D61F2B"/><circle cx="20" cy="6" r="3" stroke="#FF2E2E" stroke-width="2"/><circle cx="20" cy="34" r="3" stroke="#f04d4d" stroke-width="2"/><circle cx="6" cy="20" r="3" stroke="#FF2E2E" stroke-width="2"/><circle cx="34" cy="20" r="3" stroke="#f04d4d" stroke-width="2"/><path d="M20 15 V11 M20 25 V29 M15 20 H11 M25 20 H29" stroke="#D61F2B" stroke-width="2"/></svg></div></div>
   </div>
 </section>
 
@@ -440,7 +441,7 @@ function drawTrail(){
     if(e.a < 0.03){ echoes.splice(i,1); continue; }
     // two offset concentric stroked rings = circular-polarized 3D
     const off = 4;
-    tctx.strokeStyle = `rgba(255,46,46,${e.a*0.85})`;
+    tctx.strokeStyle = `rgba(217,35,35,${e.a*0.85})`;
     tctx.lineWidth = 1.8;
     tctx.beginPath(); tctx.arc(e.x, e.y, e.r, e.rot, e.rot+Math.PI*1.5); tctx.stroke();
     tctx.strokeStyle = `rgba(255,106,77,${e.a*0.6})`;
@@ -470,7 +471,7 @@ let W,H,bars=[];
 function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
 window.addEventListener('resize',resize); resize();
 const BARS = window.innerWidth<700?40:88;
-const HUES = [[255,46,46],[214,31,43],[255,106,77]];
+const HUES = [[217,35,35],[214,31,43],[255,106,77]];
 for(let i=0;i<BARS;i++) bars.push({phase:Math.random()*6.28, speed:0.004+Math.random()*0.014, amp:0.3+Math.random()*0.7, hue:i%3});
 let t=0;
 function drawWave(){
@@ -538,5 +539,6 @@ setInterval(()=>{
 }, 1400);
 </script>
 
+<script src="assets/theme-cards.js?v=17" defer></script>
 </body>
 </html>
