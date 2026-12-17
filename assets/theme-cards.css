@@ -505,3 +505,7 @@ text-transform:uppercase;color:var(--muted);animation:tf-hint 2.6s ease-in-out i
 .btn-primary:hover{background:#e52b2b}
 .logo .lg-fex{color:var(--red-bright)}
 .logo .lg-ta{color:var(--text)}
+
+/* Cart drawer fix: .tf-cart{display:flex} in site.css overrides [hidden] */
+.tf-cart[hidden],.tf-cart-overlay[hidden]{display:none!important}
+.tf-cart-close{position:relative;z-index:2;pointer-events:auto}

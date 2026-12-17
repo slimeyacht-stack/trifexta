@@ -631,6 +631,7 @@ function tfCartEls(){
   document.body.appendChild(ov);document.body.appendChild(dr);
   ov.addEventListener("click",closeTfCart);
   dr.querySelector("#tfCartClose").addEventListener("click",closeTfCart);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.hidden)closeTfCart();});
   dr.querySelector("#tfCheckoutBtn").addEventListener("click",e=>{if(!tfCart.checkoutUrl){e.preventDefault();toast("Your cart is empty.");}});
   return{ov,dr};
 }
